@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeTriage-AI — Demo</title>
+<style>
+  :root{
+    --teal:#0d9488; --teal-dark:#0f766e; --blue:#2563eb; --ink:#0f172a;
+    --muted:#64748b; --line:#e2e8f0; --bg:#f1f5f9; --card:#ffffff;
+    --red:#dc2626; --orange:#ea580c; --amber:#d97706; --green:#16a34a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 16px 48px}
+  header{text-align:center;padding:28px 8px 8px}
+  .logo{font-size:15px;font-weight:700;letter-spacing:.14em;color:var(--teal);text-transform:uppercase}
+  h1{font-size:28px;margin:8px 0 4px}
+  .demo-badge{display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;
+    font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;margin-top:6px}
+  .sub{color:var(--muted);font-size:15px;max-width:560px;margin:10px auto 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:18px;
+    box-shadow:0 1px 3px rgba(15,23,42,.06)}
+  .notice{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:14px 16px;margin-top:18px;font-size:14px}
+  .notice b{color:#9a3412}
+  h2{font-size:18px;margin:0 0 4px}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tab{border:1px solid var(--line);background:#f8fafc;color:var(--ink);border-radius:999px;
+    padding:8px 14px;font-size:14px;cursor:pointer}
+  .tab.active{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+  textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;font-size:16px;font-family:inherit;resize:vertical}
+  textarea:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+  .samples{margin-top:12px}
+  .samples p{font-size:13px;color:var(--muted);margin:0 0 6px}
+  .chip{display:inline-block;border:1px solid #99f6e4;background:#f0fdfa;color:#115e59;
+    border-radius:999px;padding:6px 12px;font-size:13px;margin:0 6px 6px 0;cursor:pointer}
+  .chip:hover{background:#ccfbf1}
+  .btn{display:block;width:100%;margin-top:16px;background:var(--teal);color:#fff;border:0;
+    border-radius:10px;padding:13px;font-size:16px;font-weight:700;cursor:pointer}
+  .btn:hover{background:var(--teal-dark)}
+  .result{display:none;margin-top:18px}
+  .result.show{display:block}
+  .level-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .level-badge{width:64px;height:64px;border-radius:16px;color:#fff;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;flex-shrink:0}
+  .level-badge .num{font-size:26px;font-weight:800;line-height:1}
+  .level-badge .lbl{font-size:9px;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+  .level-text h3{margin:0;font-size:20px}
+  .level-text p{margin:2px 0 0;color:var(--muted);font-size:14px}
+  .conf{margin-top:14px;font-size:14px}
+  .conf b{font-size:18px}
+  .flag{display:none;margin-top:12px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;
+    border-radius:10px;padding:10px 12px;font-size:14px}
+  .flag.show{display:block}
+  .bars{margin-top:16px}
+  .bar-row{display:grid;grid-template-columns:64px 1fr 44px;align-items:center;gap:10px;
+    font-size:13px;margin-bottom:8px}
+  .bar-track{background:#e2e8f0;border-radius:999px;height:10px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  @media (max-width:560px){.grid4{grid-template-columns:1fr}}
+  .lang-card{border:1px solid var(--line);border-radius:12px;padding:14px}
+  .lang-card .lang{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}
+  .lang-card .txt{font-size:15px;margin:8px 0 10px;min-height:44px}
+  .lang-card .txt[dir="rtl"]{text-align:right}
+  .pill{display:inline-block;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px}
+  .lang-card .c{font-size:13px;color:var(--muted);margin-top:6px}
+  .how{font-size:14px;color:#334155}
+  .how li{margin-bottom:6px}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
+  footer a{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">SafeTriage-AI</div>
+    <h1>Try the triage flow</h1>
+    <span class="demo-badge">⚠ DEMO VERSION — not the real model</span>
+    <p class="sub">Type a symptom in English, Urdu, Roman Urdu or code-mixed text and see how the
+    triage system classifies it into an acuity level from 1 (most urgent) to 5 (least urgent).</p>
+  </header>
+
+  <div class="notice">
+    <b>Safety notice:</b> This is an academic demo only. It is <b>not clinically validated</b> and must
+    never be used to diagnose, treat, or decide care priority for real patients. Real triage decisions
+    are made by human clinicians.
+  </div>
+
+  <div class="card">
+    <h2>1 · Describe the symptoms</h2>
+    <p class="hint">Pick a language, then type — or tap a sample case.</p>
+    <div class="tabs" id="tabs" role="tablist">
+      <button class="tab active" data-lang="en" type="button">English</button>
+      <button class="tab" data-lang="ur" type="button">اردو (Urdu)</button>
+      <button class="tab" data-lang="ro" type="button">Roman Urdu</button>
+      <button class="tab" data-lang="cm" type="button">Code-mixed</button>
+    </div>
+    <textarea id="input" dir="auto" placeholder="e.g. Severe chest pain and difficulty breathing"></textarea>
+    <div class="samples">
+      <p>Try a sample:</p>
+      <div id="chips"></div>
+    </div>
+    <button class="btn" id="submit" type="button">Check triage level →</button>
+
+    <div class="result" id="result">
+      <div class="level-row">
+        <div class="level-badge" id="badge"><span class="num" id="levelNum">3</span><span class="lbl">Level</span></div>
+        <div class="level-text">
+          <h3 id="levelTitle">Level 3 — Urgent</h3>
+          <p id="levelDesc"></p>
+        </div>
+      </div>
+      <p class="conf">Model confidence: <b id="confVal">–</b></p>
+      <div class="flag" id="flag">⚠ <b>Human review recommended</b> — confidence is below 0.70, so a clinician should double-check this case.</div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2 · Same complaint, 4 languages</h2>
+    <p class="hint">One complaint — “severe chest pain and difficulty breathing” — written in all four
+    languages, classified side by side. (The real SafeTriage-AI compares languages the same way.)</p>
+    <div class="grid4" id="compare"></div>
+  </div>
+
+  <div class="card">
+    <h2>How this demo works</h2>
+    <ul class="how">
+      <li><b>This page is a demo, not the real model.</b> The real SafeTriage-AI uses a fine-tuned
+        XLM-RoBERTa model (1.1&nbsp;GB) that runs locally in a Streamlit app — it cannot run inside a
+        static web page.</li>
+      <li>This demo uses <b>transparent keyword rules</b> instead: it looks for urgent symptom words
+        (like “chest pain”, “سانس”, “bukhaar”) and scores each acuity level. No data leaves your browser —
+        everything runs on this page, offline.</li>
+      <li>Confidence is estimated from how strongly the words match. Below <b>0.70</b> the demo flags the
+        case for human review — the same 0.70 threshold the real system uses.</li>
+      <li>Levels: <b>1</b> Resuscitation · <b>2</b> Emergent · <b>3</b> Urgent · <b>4</b> Less urgent ·
+        <b>5</b> Non-urgent.</li>
+    </ul>
+  </div>
+
+  <footer>
+    SafeTriage-AI demo — built for Muhammad Zain Ul Islam.<br>
+    Real project (research prototype):
+    <a href="https://github.com/zainify9898/SafeTriage-AI" target="_blank" rel="noopener">github.com/zainify9898/SafeTriage-AI</a>
+  </footer>
+
+</div>
+
+<script>
+"use strict";
+/* ---- Keyword rules: [level, weight, patterns] ---- */
+var RULES = [
+  {level:1, w:3, pats:["chest pain","difficulty breathing","shortness of breath","can't breathe","cannot breathe","breathless","unconscious","fainted","severe bleeding","bleeding heavily","stroke","face droop","slurred speech","seizure","heart attack","chest tightness","coughing blood","vomiting blood",
+    "سینے","سانس","بے ہوش","شدید خون","دورہ","دل کا دورہ",
+    "seene mein","saans","be hosh","khoon beh","dora","dil ka dora","breathing"]},
+  {level:2, w:3, pats:["severe abdominal pain","severe headache","worst headache","broken bone","fracture","deep cut","burn","chest discomfort","palpitations","high fever and confusion","difficulty swallowing",
+    "پیٹ میں شدید درد","شدید سر درد","ہڈی ٹوٹ","جلنے",
+    "pait mein shadeed dard","shadeed sar dard","haddi toot","jalne"]},
+  {level:3, w:2, pats:["fever","cough","abdominal pain","stomach pain","vomiting","diarrhea","ear pain","rash","injury","sprain","swelling","painful urination",
+    "بخار","کھانسی","پیٹ درد","قے","اسہال","کان درد",
+    "bukhaar","bukhar","khaansi","khansi","pait dard","ulti","dast"]},
+  {level:4, w:2, pats:["sore throat","runny nose","cold","mild fever","back pain","joint pain","muscle pain","sneezing",
+    "گلے میں درد","زکام","کمر درد","جوڑوں کا درد",
+    "gale mein dard","zukam","kamar dard","joron ka dard"]},
+  {level:5, w:2, pats:["mild headache","headache","tired","fatigue","minor cut","small cut","itch","itching","checkup","general weakness",
+    "ہلکا سر درد","سر درد","تھکاوٹ","ہلکی خارش",
+    "halka sar dard","sar dard","thakawat","halki kharish"]}
+];
+
+var LEVELS = {
+  1:{name:"Resuscitation", desc:"Life-threatening — needs immediate care.", color:"#dc2626"},
+  2:{name:"Emergent", desc:"High risk — needs very urgent care.", color:"#ea580c"},
+  3:{name:"Urgent", desc:"Needs prompt care, but stable for now.", color:"#d97706"},
+  4:{name:"Less urgent", desc:"Can wait — routine care is fine.", color:"#2563eb"},
+  5:{name:"Non-urgent", desc:"Minor issue — self-care or a routine visit.", color:"#16a34a"}
+};
+
+var SAMPLES = {
+  en:[
+    {label:"Severe chest pain", text:"Severe chest pain and difficulty breathing"},
+    {label:"Fever + cough, 3 days", text:"High fever and cough for 3 days"},
+    {label:"Mild headache", text:"Mild headache since morning"}
+  ],
+  ur:[
+    {label:"سینے میں درد، سانس میں دشواری", text:"سینے میں شدید درد اور سانس لینے میں دشواری ہے"},
+    {label:"تیز بخار اور کھانسی", text:"تیز بخار اور کھانسی تین دن سے ہے"},
+    {label:"ہلکا سر درد", text:"صبح سے ہلکا سر درد ہے"}
+  ],
+  ro:[
+    {label:"Seene mein dard", text:"Seene mein shadeed dard hai aur saans lene mein mushkil ho rahi hai"},
+    {label:"Tez bukhaar aur khaansi", text:"Tez bukhaar aur khaansi teen din se hai"},
+    {label:"Halka sar dard", text:"Subah se halka sar dard hai"}
+  ],
+  cm:[
+    {label:"Chest pain + breathing issue", text:"Chest pain ho raha hai aur breathing mein difficulty hai"},
+    {label:"Fever 102 + cough", text:"Fever hai 102 aur cough bhi hai 3 din se"},
+    {label:"Thoda headache", text:"Thoda sa headache hai, nothing serious"}
+  ]
+};
+
+var COMPARE = [
+  {lang:"English", dir:"ltr", text:"Severe chest pain and difficulty breathing"},
+  {lang:"اردو (Urdu)", dir:"rtl", text:"سینے میں شدید درد اور سانس لینے میں دشواری ہے"},
+  {lang:"Roman Urdu", dir:"ltr", text:"Seene mein shadeed dard hai aur saans lene mein mushkil ho rahi hai"},
+  {lang:"Code-mixed", dir:"ltr", text:"Chest pain ho raha hai aur breathing mein difficulty hai"}
+];
+
+function analyze(raw){
+  var text = (raw || "").toLowerCase();
+  var scores = [0,0,0,0,0], matches = 0;
+  RULES.forEach(function(rule){
+    rule.pats.forEach(function(p){
+      if (text.indexOf(p.toLowerCase()) !== -1){
+        scores[rule.level-1] += rule.w;
+        matches++;
+      }
+    });
+  });
+  var top = 0;
+  for (var i=1;i<5;i++){
+    if (scores[i] > scores[top]) top = i; /* ties keep the lower (more urgent) level */
+  }
+  var second = 0;
+  for (var j=0;j<5;j++){ if (j!==top && scores[j] > second) second = scores[j]; }
+  var level, conf;
+  if (matches === 0){
+    level = 3; conf = 0.45;
+    scores = [0.4, 0.6, 1.0, 0.6, 0.4];
+  } else {
+    level = top + 1;
+    conf = Math.min(0.97, 0.50 + 0.09*matches + 0.04*(scores[top]-second));
+    conf = Math.max(0.45, conf);
+  }
+  /* probability distribution via softmax */
+  var exps = scores.map(function(s){ return Math.exp(s/1.5); });
+  var sum = exps.reduce(function(a,b){ return a+b; }, 0);
+  var dist = exps.map(function(e){ return e/sum; });
+  return {level:level, confidence:conf, dist:dist, matches:matches};
+}
+
+var currentLang = "en";
+var inputEl = document.getElementById("input");
+var chipsEl = document.getElementById("chips");
+
+function renderChips(){
+  chipsEl.innerHTML = "";
+  SAMPLES[currentLang].forEach(function(s){
+    var c = document.createElement("span");
+    c.className = "chip";
+    c.textContent = s.label;
+    c.addEventListener("click", function(){
+      inputEl.value = s.text;
+      inputEl.focus();
+    });
+    chipsEl.appendChild(c);
+  });
+}
+
+document.getElementById("tabs").addEventListener("click", function(e){
+  var b = e.target.closest(".tab");
+  if (!b) return;
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.remove("active"); });
+  b.classList.add("active");
+  currentLang = b.getAttribute("data-lang");
+  renderChips();
+});
+
+function showResult(){
+  var text = inputEl.value.trim();
+  if (!text){
+    inputEl.focus();
+    inputEl.placeholder = "Please type the symptoms first — or tap a sample case below.";
+    return;
+  }
+  var r = analyze(text);
+  var L = LEVELS[r.level];
+  document.getElementById("badge").style.background = L.color;
+  document.getElementById("levelNum").textContent = r.level;
+  document.getElementById("levelTitle").textContent = "Level " + r.level + " — " + L.name;
+  document.getElementById("levelDesc").textContent = L.desc;
+  document.getElementById("confVal").textContent = (r.confidence*100).toFixed(0) + "%";
+  document.getElementById("flag").classList.toggle("show", r.confidence < 0.70);
+  var bars = document.getElementById("bars");
+  bars.innerHTML = "";
+  r.dist.forEach(function(p, i){
+    var row = document.createElement("div");
+    row.className = "bar-row";
+    var lab = document.createElement("span");
+    lab.textContent = "Level " + (i+1);
+    var track = document.createElement("div");
+    track.className = "bar-track";
+    var fill = document.createElement("div");
+    fill.className = "bar-fill";
+    fill.style.width = (p*100).toFixed(1) + "%";
+    fill.style.background = LEVELS[i+1].color;
+    track.appendChild(fill);
+    var pct = document.createElement("span");
+    pct.textContent = (p*100).toFixed(0) + "%";
+    row.appendChild(lab); row.appendChild(track); row.appendChild(pct);
+    bars.appendChild(row);
+  });
+  document.getElementById("result").classList.add("show");
+  var resEl = document.getElementById("result");
+  if (resEl.scrollIntoView) resEl.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+document.getElementById("submit").addEventListener("click", showResult);
+inputEl.addEventListener("keydown", function(e){
+  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) showResult();
+});
+
+/* 4-language comparison, computed live by the same engine */
+(function renderCompare(){
+  var box = document.getElementById("compare");
+  COMPARE.forEach(function(item){
+    var r = analyze(item.text);
+    var L = LEVELS[r.level];
+    var card = document.createElement("div");
+    card.className = "lang-card";
+    var lang = document.createElement("div");
+    lang.className = "lang"; lang.textContent = item.lang;
+    var txt = document.createElement("div");
+    txt.className = "txt"; txt.setAttribute("dir", item.dir); txt.textContent = "“" + item.text + "”";
+    var pill = document.createElement("span");
+    pill.className = "pill"; pill.style.background = L.color;
+    pill.textContent = "Level " + r.level + " — " + L.name;
+    var c = document.createElement("div");
+    c.className = "c";
+    c.textContent = "Confidence " + (r.confidence*100).toFixed(0) + "%" +
+      (r.confidence < 0.70 ? " · human review recommended" : "");
+    card.appendChild(lang); card.appendChild(txt); card.appendChild(pill); card.appendChild(c);
+    box.appendChild(card);
+  });
+})();
+
+renderChips();
+</script>
+</body>
+</html>
